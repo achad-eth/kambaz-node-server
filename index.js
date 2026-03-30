@@ -26,6 +26,9 @@ WorkingWithArrays(app);
 AssignmentsApi(app);
 CoursesApi(app);
 
-app.listen(4000, () => {
-  console.log("Server running on http://localhost:4000");
+// ✅ THIS IS THE IMPORTANT FIX
+const PORT = process.env.PORT || 4000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
