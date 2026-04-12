@@ -26,9 +26,8 @@ mongoose
 
 const app = express();
 
-/**
- * CORS (must come BEFORE session)
- */
+app.set("trust proxy", 1);
+
 app.use(
   cors({
     credentials: true,
@@ -36,29 +35,22 @@ app.use(
   })
 );
 
-/**
- * JSON parsing
- */
 app.use(express.json());
 
-/**
- * Session (critical for /current routes)
- */
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "default secret",
     resave: false,
     saveUninitialized: false,
+    proxy: true,
     cookie: {
       sameSite: process.env.SERVER_ENV === "production" ? "none" : "lax",
       secure: process.env.SERVER_ENV === "production",
+      httpOnly: true,
     },
   })
 );
 
-/**
- * Basic test routes
- */
 app.get("/", (req, res) => {
   res.send("Server running");
 });
@@ -67,17 +59,11 @@ app.get("/lab5/welcome", (req, res) => {
   res.send("Welcome to Lab 5");
 });
 
-/**
- * KAMBAZ ROUTES (IMPORTANT ORDER)
- */
 UserRoutes(app);
 CourseRoutes(app);
 ModuleRoutes(app);
-EnrollmentRoutes(app); // <-- THIS WAS THE MISSING PIECE
+EnrollmentRoutes(app);
 
-/**
- * LAB ROUTES
- */
 PathParameters(app);
 QueryParameters(app);
 WorkingWithObjects(app);
@@ -85,9 +71,6 @@ WorkingWithArrays(app);
 AssignmentsApi(app);
 CoursesApi(app);
 
-/**
- * Start server
- */
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
