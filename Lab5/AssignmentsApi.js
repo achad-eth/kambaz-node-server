@@ -34,7 +34,7 @@ let assignments = [
   },
 ];
 
-module.exports = function AssignmentsApi(app) {
+export default function AssignmentsApi(app) {
   app.get("/api/courses/:cid/assignments", (req, res) => {
     const { cid } = req.params;
     const courseAssignments = assignments.filter((a) => a.course === cid);
@@ -66,4 +66,4 @@ module.exports = function AssignmentsApi(app) {
     assignments = assignments.filter((a) => a._id !== aid);
     res.sendStatus(200);
   });
-};
+}

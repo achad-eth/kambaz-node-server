@@ -1,16 +1,33 @@
 let todos = [
-  { id: 1, title: "Learn Node", completed: false, description: "Practice Express routes" },
-  { id: 2, title: "Build API", completed: true, description: "Finish lab endpoints" },
-  { id: 3, title: "Test UI", completed: false, description: "Connect frontend to backend" },
+  {
+    id: 1,
+    title: "Learn Node",
+    completed: false,
+    description: "Practice Express routes",
+  },
+  {
+    id: 2,
+    title: "Build API",
+    completed: true,
+    description: "Finish lab endpoints",
+  },
+  {
+    id: 3,
+    title: "Test UI",
+    completed: false,
+    description: "Connect frontend to backend",
+  },
 ];
 
-module.exports = function WorkingWithArrays(app) {
+export default function WorkingWithArrays(app) {
   const getTodos = (req, res) => {
     const { completed } = req.query;
+
     if (completed !== undefined) {
       const completedBool = completed === "true";
       return res.json(todos.filter((t) => t.completed === completedBool));
     }
+
     res.json(todos);
   };
 
@@ -26,74 +43,116 @@ module.exports = function WorkingWithArrays(app) {
   };
 
   const getTodoById = (req, res) => {
-    const todo = todos.find((t) => t.id === parseInt(req.params.id));
+    const todo = todos.find((t) => t.id === parseInt(req.params.id, 10));
+
+    if (!todo) {
+      return res
+        .status(404)
+        .json({ message: `Todo with ID ${req.params.id} not found` });
+    }
+
     res.json(todo);
   };
 
   const removeTodo = (req, res) => {
     const { id } = req.params;
-    const todoIndex = todos.findIndex((t) => t.id === parseInt(id));
+    const todoIndex = todos.findIndex((t) => t.id === parseInt(id, 10));
+
     if (todoIndex === -1) {
-      return res.status(404).json({ message: `Unable to delete Todo with ID ${id}` });
+      return res
+        .status(404)
+        .json({ message: `Unable to delete Todo with ID: ${id}` });
     }
+
     todos.splice(todoIndex, 1);
     res.json(todos);
   };
 
   const updateTodoTitle = (req, res) => {
     const { id, title } = req.params;
-    const todo = todos.find((t) => t.id === parseInt(id));
+    const todo = todos.find((t) => t.id === parseInt(id, 10));
+
     if (!todo) {
-      return res.status(404).json({ message: `Unable to update Todo with ID ${id}` });
+      return res
+        .status(404)
+        .json({ message: `Unable to update Todo with ID: ${id}` });
     }
+
     todo.title = title;
     res.json(todos);
   };
 
   const updateTodoDescription = (req, res) => {
     const { id, description } = req.params;
-    const todo = todos.find((t) => t.id === parseInt(id));
+    const todo = todos.find((t) => t.id === parseInt(id, 10));
+
     if (!todo) {
-      return res.status(404).json({ message: `Unable to update Todo with ID ${id}` });
+      return res
+        .status(404)
+        .json({ message: `Unable to update Todo with ID: ${id}` });
     }
+
     todo.description = description;
     res.json(todos);
   };
 
   const updateTodoCompleted = (req, res) => {
     const { id, completed } = req.params;
-    const todo = todos.find((t) => t.id === parseInt(id));
+    const todo = todos.find((t) => t.id === parseInt(id, 10));
+
     if (!todo) {
-      return res.status(404).json({ message: `Unable to update Todo with ID ${id}` });
+      return res
+        .status(404)
+        .json({ message: `Unable to update Todo with ID: ${id}` });
     }
+
     todo.completed = completed === "true";
     res.json(todos);
   };
 
   const postNewTodo = (req, res) => {
-    const newTodo = { ...req.body, id: new Date().getTime() };
+    const newTodo = {
+      id: new Date().getTime(),
+      title: req.body.title || "New Task",
+      description: req.body.description || "New Description",
+      completed: req.body.completed || false,
+    };
+
     todos.push(newTodo);
     res.json(newTodo);
   };
 
   const deleteTodo = (req, res) => {
     const { id } = req.params;
-    const todoIndex = todos.findIndex((t) => t.id === parseInt(id));
+    const todoIndex = todos.findIndex((t) => t.id === parseInt(id, 10));
+
     if (todoIndex === -1) {
-      return res.status(404).json({ message: `Unable to delete Todo with ID ${id}` });
+      return res
+        .status(404)
+        .json({ message: `Unable to delete Todo with ID: ${id}` });
     }
+
     todos.splice(todoIndex, 1);
     res.sendStatus(200);
   };
 
   const updateTodo = (req, res) => {
     const { id } = req.params;
-    const todoIndex = todos.findIndex((t) => t.id === parseInt(id));
+    const todoIndex = todos.findIndex((t) => t.id === parseInt(id, 10));
+
     if (todoIndex === -1) {
-      return res.status(404).json({ message: `Unable to update Todo with ID ${id}` });
+      return res
+        .status(404)
+        .json({ message: `Unable to update Todo with ID: ${id}` });
     }
-    todos = todos.map((t) => (t.id === parseInt(id) ? { ...t, ...req.body } : t));
-    res.sendStatus(200);
+
+    todos[todoIndex] = {
+      ...todos[todoIndex],
+      ...req.body,
+      id: parseInt(id, 10),
+    };
+
+    res.json(todos[todoIndex]);
   };
 
   app.get("/lab5/todos", getTodos);
@@ -107,4 +166,4 @@ module.exports = function WorkingWithArrays(app) {
   app.post("/lab5/todos", postNewTodo);
   app.delete("/lab5/todos/:id", deleteTodo);
   app.put("/lab5/todos/:id", updateTodo);
-};
+}

@@ -1,4 +1,4 @@
-module.exports = function PathParameters(app) {
+export default function PathParameters(app) {
   app.get("/lab5/add/:a/:b", (req, res) => {
     const { a, b } = req.params;
     res.send((parseInt(a) + parseInt(b)).toString());
@@ -18,4 +18,4 @@ module.exports = function PathParameters(app) {
     const { a, b } = req.params;
     res.send((parseInt(a) / parseInt(b)).toString());
   });
-};
+}

@@ -1,4 +1,4 @@
-module.exports = function QueryParameters(app) {
+export default function QueryParameters(app) {
   app.get("/lab5/calculator", (req, res) => {
     const { a, b, operation } = req.query;
 
@@ -22,4 +22,4 @@ module.exports = function QueryParameters(app) {
 
     res.send(result.toString());
   });
-};
+}
