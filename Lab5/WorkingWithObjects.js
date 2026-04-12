@@ -7,9 +7,20 @@ let assignment = {
   score: 0,
 };
 
-module.exports = function WorkingWithObjects(app) {
+let moduleObject = {
+  id: 1,
+  name: "Week 1",
+  description: "Introduction to Node and Express",
+  course: "RS101",
+};
+
+export default function WorkingWithObjects(app) {
   app.get("/lab5/assignment", (req, res) => {
     res.json(assignment);
+  });
+
+  app.get("/lab5/assignment/title", (req, res) => {
+    res.send(assignment.title);
   });
 
   app.get("/lab5/assignment/title/:title", (req, res) => {
@@ -18,7 +29,7 @@ module.exports = function WorkingWithObjects(app) {
   });
 
   app.get("/lab5/assignment/score/:score", (req, res) => {
-    assignment.score = parseInt(req.params.score);
+    assignment.score = parseInt(req.params.score, 10);
     res.json(assignment);
   });
 
@@ -26,4 +37,12 @@ module.exports = function WorkingWithObjects(app) {
     assignment.completed = req.params.completed === "true";
     res.json(assignment);
   });
-};
+
+  app.get("/lab5/module", (req, res) => {
+    res.json(moduleObject);
+  });
+
+  app.get("/lab5/module/name", (req, res) => {
+    res.send(moduleObject.name);
+  });
+}
