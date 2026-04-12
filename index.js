@@ -30,8 +30,11 @@ app.set("trust proxy", 1);
 
 app.use(
   cors({
+    origin: [
+      "http://localhost:3000",
+      "https://kanbas-next-js-five.vercel.app",
+    ],
     credentials: true,
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
   })
 );
 
@@ -44,9 +47,9 @@ app.use(
     saveUninitialized: false,
     proxy: true,
     cookie: {
-      sameSite: process.env.SERVER_ENV === "production" ? "none" : "lax",
-      secure: process.env.SERVER_ENV === "production",
       httpOnly: true,
+      secure: process.env.SERVER_ENV === "production",
+      sameSite: process.env.SERVER_ENV === "production" ? "none" : "lax",
     },
   })
 );
