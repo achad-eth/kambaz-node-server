@@ -1,16 +1,13 @@
 import model from "./model.js";
-import enrollmentModel from "../enrollments/model.js";
 import { v4 as uuidv4 } from "uuid";
 
 export default function CoursesDao() {
   const findAllCourses = () => {
-    return model.find();
+    return model.find({}, { name: 1, description: 1, number: 1, image: 1, startDate: 1, endDate: 1 });
   };
 
-  const findCoursesForEnrolledUser = async (userId) => {
-    const enrollments = await enrollmentModel.find({ user: userId });
-    const courseIds = enrollments.map((enrollment) => enrollment.course);
-    return model.find({ _id: { $in: courseIds } });
+  const findCourseById = (courseId) => {
+    return model.findById(courseId);
   };
 
   const createCourse = (course) => {
@@ -18,8 +15,7 @@ export default function CoursesDao() {
     return model.create(newCourse);
   };
 
-  const deleteCourse = async (courseId) => {
-    await enrollmentModel.deleteMany({ course: courseId });
+  const deleteCourse = (courseId) => {
     return model.deleteOne({ _id: courseId });
   };
 
@@ -30,7 +26,7 @@ export default function CoursesDao() {
 
   return {
     findAllCourses,
-    findCoursesForEnrolledUser,
+    findCourseById,
     createCourse,
     deleteCourse,
     updateCourse,

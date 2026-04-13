@@ -15,6 +15,10 @@ export default function EnrollmentsDao() {
     return model.deleteOne({ user: userId, course: courseId });
   };
 
+  const unenrollAllUsersFromCourse = (courseId) => {
+    return model.deleteMany({ course: courseId });
+  };
+
   const findEnrollmentsForUser = (userId) => {
     return model.find({ user: userId });
   };
@@ -23,10 +27,23 @@ export default function EnrollmentsDao() {
     return model.findOne({ user: userId, course: courseId });
   };
 
+  const findCoursesForUser = async (userId) => {
+    const enrollments = await model.find({ user: userId }).populate("course");
+    return enrollments.map((e) => e.course);
+  };
+
+  const findUsersForCourse = async (courseId) => {
+    const enrollments = await model.find({ course: courseId }).populate("user");
+    return enrollments.map((e) => e.user);
+  };
+
   return {
     enrollUserInCourse,
     unenrollUserFromCourse,
+    unenrollAllUsersFromCourse,
     findEnrollmentsForUser,
     findEnrollment,
+    findCoursesForUser,
+    findUsersForCourse,
   };
 }

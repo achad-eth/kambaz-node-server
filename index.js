@@ -8,6 +8,7 @@ import UserRoutes from "./kambaz/users/routes.js";
 import CourseRoutes from "./kambaz/courses/routes.js";
 import ModuleRoutes from "./kambaz/modules/routes.js";
 import EnrollmentRoutes from "./kambaz/enrollments/routes.js";
+import AssignmentRoutes from "./kambaz/assignments/routes.js";
 
 import PathParameters from "./Lab5/PathParameters.js";
 import QueryParameters from "./Lab5/QueryParameters.js";
@@ -26,13 +27,25 @@ mongoose
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 /**
  * CORS (must come BEFORE session)
  */
 app.use(
   cors({
+    origin: function (origin, callback) {
+      const allowed = [
+        "http://localhost:3000",
+        process.env.CLIENT_URL,
+      ].filter(Boolean);
+      if (!origin || allowed.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
-    origin: process.env.CLIENT_URL || "http://localhost:3000",
   })
 );
 
@@ -49,16 +62,15 @@ app.use(
     secret: process.env.SESSION_SECRET || "default secret",
     resave: false,
     saveUninitialized: false,
+    proxy: true,
     cookie: {
-      sameSite: process.env.SERVER_ENV === "production" ? "none" : "lax",
+      httpOnly: true,
       secure: process.env.SERVER_ENV === "production",
+      sameSite: process.env.SERVER_ENV === "production" ? "none" : "lax",
     },
   })
 );
 
-/**
- * Basic test routes
- */
 app.get("/", (req, res) => {
   res.send("Server running");
 });
@@ -73,7 +85,8 @@ app.get("/lab5/welcome", (req, res) => {
 UserRoutes(app);
 CourseRoutes(app);
 ModuleRoutes(app);
-EnrollmentRoutes(app); // <-- THIS WAS THE MISSING PIECE
+EnrollmentRoutes(app);
+AssignmentRoutes(app);
 
 /**
  * LAB ROUTES
@@ -85,9 +98,6 @@ WorkingWithArrays(app);
 AssignmentsApi(app);
 CoursesApi(app);
 
-/**
- * Start server
- */
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
